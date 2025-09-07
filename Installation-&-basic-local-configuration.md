@@ -90,7 +90,7 @@ Note how they are all in the `~/.mpd` folder we have created earlier.
 
 The `audio_output` section defines where audio will be played. Here we'll simply make MPD play audio directly through your machine.
 
-There are many options for local audio playback (PulseAudio, PipeWire, JACK, directly to ALSA, etc). However, Euphonica's internal visualiser only supports PipeWire (and FIFO, but that's something for later). As such, we'll set up a PipeWire output.
+There are many options for local audio playback (PulseAudio, PipeWire, JACK, directly to ALSA, etc). However, Euphonica's internal visualiser only supports PipeWire (and FIFO, but that's something for later). As such, we'll set up a PipeWire output. 
 
 ```
 audio_output {
@@ -99,7 +99,22 @@ audio_output {
 }
 ```
 
-### Optional features (recommended)
+### Fancy audio hardware?
+
+If you have a DAC with DSD support (and have DSD content), enable DSD playback through PipeWire. Note that PipeWire only supports either native DSD converting DSD to PCM on-the-fly, not DSD-over-PCM. Users with DoP-only hardware can look into using ALSA instead. Guides for other setups will be made at a later date.
+
+```
+# Replace the above with this
+audio_output {
+    type            "pipewire"
+    name            "PipeWire"
+    dsd             "yes"
+}
+```
+
+Bit-perfect PCM playback requires [editing PipeWire's own config](wiki.libre.moe/linux/pipewire/adaptive-sampling) and again hardware support. As a note, Euphonica's PipeWire visualiser backend tries its best to allow PipeWire to vary output sample rate between tracks, but under certain circumstances (like skipping tracks too quickly), it'll still get stuck in a previous rate, causing resampling. If this happens often on your side, consider disabling the visualiser or using it with [a separate FIFO output](https://mpd.readthedocs.io/en/stable/plugins.html#fifo).
+
+### Enabling optional features (recommended)
 
 While not strictly required, adding these to your config file will enable additional capabilities in Euphonica.
 
