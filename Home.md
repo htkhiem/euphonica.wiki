@@ -1,1 +1,3 @@
-Welcome to the euphonica wiki!
+🚧 **Under construction** 🚧
+
+Welcome to the wiki for Euphonica!
