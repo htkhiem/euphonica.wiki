@@ -11,7 +11,9 @@ This page provides a simple step-by-step guide to a simple setup, enabling you t
     - Using album art files is preferred to having covers embedded in files. These files must be named `cover.png`, `cover.jpg`, or `cover.webp`, as required by MPD itself. 
         - This preference stems from efficiency reasons. Firstly, such an album art will be stored exactly once on disk, saving you some disk space compared to embedding one copy in each track file. Secondly, Euphonica always prefers these files to embedded covers whenever possible, as it would only need to download one file for each _album tag_. Optimisations have also been put in place to reduce duplicated downloads on Euphonica's side, but simply using file-based album arts is still recommended.
     - Tag your tracks as completely as you can. The most important tags are `title`, `album`, `artist`, and `albumartist`. You are encouraged to tag your tracks with information from [MusicBrainz](https://musicbrainz.org/) and provide MusicBrainz IDs under the `musicbrainz_albumid`, `musicbrainz_artistid`, and `musicbrainz_trackid` tags. Euphonica can take advantage of these MusicBrainz IDs to look up metadata with much greater accuracy and hit rate than using natural-language titles and names, which might be subject to varying punctuations and spellings. 
-        - Tip: use [Beets](https://beets.io/?trk=public_post-text) to automate tagging large libraries. Euphonica is tested against Beets-tagged libraries. **If you already have your own tags and wish to keep them, be sure to back them up first.**
+
+> [!TIP]
+> Use [Beets](https://beets.io/?trk=public_post-text) to automate tagging large libraries. Euphonica is tested against Beets-tagged libraries. **If you already have your own tags and wish to keep them, be sure to back them up first.**
 
 # Install & configure MPD
 ## Installation
@@ -47,7 +49,7 @@ Detailed instructions are [provided in MPD's own documentation](https://mpd.read
 Setting MPD up as a system-wide service requires root permissions and provides zero benefit to Euphonica. It is therefore highly recommended to simply set MPD up as a user service. This means you should create an empty text file named `mpd.conf` at `$XDG_CONFIG_HOME/mpd/mpd.conf` (usually corresponding to `~/.config/mpd/mpd.conf`).
 
 > [!TIP]
-> `$XDG_CONFIG_HOME` is one of many pre-set environment variables containing paths to "default locations" defined by the [XDG Base Directory specifications]. It is generally good practice to stick to these folders. The variables might not be set by default on your machine, especially on more barebones Linux distros, so the following examples will not use them and will instead write the paths out explicitly.
+> `$XDG_CONFIG_HOME` is one of many pre-set environment variables containing paths to "default locations" defined by the [XDG Base Directory specifications](https://wiki.archlinux.org/title/XDG_Base_Directory). It is generally good practice to stick to these folders. The variables might not be set by default on your machine, especially on more barebones Linux distros, so the following examples will not use them and will instead write the paths out explicitly.
 
 Use the following commands to create the necessary folders and the configuration file:
 
@@ -157,15 +159,15 @@ For your convenience, here is the complete `mpd.conf`:
 <details>
 <summary><h3>Example config</h3></summary>
 
-```conf
+```bash
 # Directories & state
-music_directory         "~/Music"
-db_file				"~/.cache/mpd/database"
-log_file			    "~/.cache/mpd/log"
-sticker_file            "~/.cache/mpd/sticker.db"
-playlist_directory      "~/.config/mpd/playlists"
-state_file			    "/run/user/${UID}/mpd/state"
-pid_file			    "/run/user/${UID}/mpd/mpd.pid"
+music_directory     "~/Music"
+db_file             "~/.cache/mpd/database"
+log_file            "~/.cache/mpd/log"
+sticker_file        "~/.cache/mpd/sticker.db"
+playlist_directory  "~/.config/mpd/playlists"
+state_file          "/run/user/${UID}/mpd/state"
+pid_file            "/run/user/${UID}/mpd/mpd.pid"
 
 # Audio outputs
 audio_output {
@@ -175,8 +177,8 @@ audio_output {
 }
 
 # Connection settings
-bind_to_address		"localhost"
-port		            "6600"
+bind_to_address     "localhost"
+port                "6600"
 ```
 
 </details>
