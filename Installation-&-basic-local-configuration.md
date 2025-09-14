@@ -46,24 +46,28 @@ Detailed instructions are [provided in MPD's own documentation](https://mpd.read
 
 Setting MPD up as a system-wide service requires root permissions and provides zero benefit to Euphonica. It is therefore highly recommended to simply set MPD up as a user service. This means you should create an empty text file named `mpd.conf` at `$XDG_CONFIG_HOME/mpd/mpd.conf` (usually corresponding to `~/.config/mpd/mpd.conf`).
 
-Use the following commands to create the necessary folders and the config file:
+> [!TIP]
+> `$XDG_CONFIG_HOME` is one of many pre-set environment variables containing paths to "default locations" defined by the [XDG Base Directory specifications]. It is generally good practice to stick to these folders. The variables might not be set by default on your machine, especially on more barebones Linux distros, so the following examples will not use them and will instead write the paths out explicitly.
+
+Use the following commands to create the necessary folders and the configuration file:
 
 ```bash
 # Create the configuration folder in case you don't have one yet
 mkdir -p ~/.config/mpd
 # Create an empty configuration file in that folder
 touch ~/.config/mpd/mpd.conf
-# MPD also needs a place to store its database files. A common location would be a `.mpd` folder in your ~. The dot marks it as hidden so as not to clutter your home folder.
-mkdir -p ~/.mpd
+# Should you wish to enable playlists support, create a folder for it
+mkdir -p ~/.config/mpd/playlists
+# MPD also needs a place to store its database and state files. Here we'll follow the XDG Base Directories spec:
+mkdir -p ~/.cache/mpd
+mkdir -p /run/user/${UID}/mpd  # Should look something like /run/user/1000/mpd
 ```
 
-Open your `mpd.conf` with your favourite text editor and follow the next steps.
+Open your just-created `mpd.conf` with your favourite text editor and follow the next steps.
 
 ### Pointing MPD to your library
 
-First, we must tell MPD where to find your music files.
-
-Open the configuration file ~/.config/mpd/mpd.conf in your favourite text editor. Let's assume your music library is stored in `~/Music`. Add the following:
+First, we must tell MPD where to find your music files. Let's assume your music library is stored in `~/Music`. Add the following:
 
 ```
 music_directory         "~/Music"
@@ -71,20 +75,31 @@ music_directory         "~/Music"
 
 Note: This path must be readable by the user running the MPD service. As we'll run MPD under our own user, this shouldn't be a problem.
 
-The music files need not be on the same machine as the one running MPD and Euphonica. One can also point MPD to a library stored elsewhere over a network. Please refer to the [satelite setup guide](https://mpd.readthedocs.io/en/stable/user.html#satellite) for more information.
+The music files need not be on the same machine as the one running MPD and Euphonica. One can also point MPD to a library stored elsewhere over a network. Please refer to the [satellite setup guide](https://mpd.readthedocs.io/en/stable/user.html#satellite) for more information.
 
 ### Database files
 
 Tell MPD where to store its internal database, state, and log files.
 
 ```
-db_file                 "~/.mpd/database"
-log_file                "~/.mpd/log"
-state_file              "~/.mpd/state"
-pid_file                "~/.mpd/pid"
+db_file				"~/.cache/mpd/database"
+log_file			"~/.cache/mpd/log"
+state_file			"/run/user/${UID}/mpd/state"
+pid_file			"/run/user/${UID}/mpd/mpd.pid"
 ```
 
-Note how they are all in the `~/.mpd` folder we have created earlier.
+Note how they are all in the folders we have created earlier.
+
+### Binding to an address
+
+MPD is is a server to which clients like Euphonica connect to, so it will need an address. As we're running everything locally for this guide, let's simply set it to `localhost`:
+
+```
+bind_to_address		"localhost"
+port		        "6600"
+```
+
+Port 6600 is MPD's default and is what most people use. Should that collide with something else on your system, please set it to something else. Note that you'll need to set the connection up manually on Euphonica's side later if the above settings are not used.
 
 ### Setting up audio outputs
 
@@ -101,7 +116,7 @@ audio_output {
 
 ### Fancy audio hardware?
 
-If you have a DAC with DSD support (and have DSD content), enable DSD playback through PipeWire. Note that PipeWire only supports either native DSD converting DSD to PCM on-the-fly, not DSD-over-PCM. Users with DoP-only hardware can look into using ALSA instead. Guides for other setups will be made at a later date.
+By default, PipeWire only outputs PCM and will convert DSD to PCM on-the-fly. If you have a DAC with DSD support (and DSD content), you can enable DSD playback through PipeWire.
 
 ```
 # Replace the above with this
@@ -112,7 +127,13 @@ audio_output {
 }
 ```
 
-Bit-perfect PCM playback requires [editing PipeWire's own config](wiki.libre.moe/linux/pipewire/adaptive-sampling) and again hardware support. As a note, Euphonica's PipeWire visualiser backend tries its best to allow PipeWire to vary output sample rate between tracks, but under certain circumstances (like skipping tracks too quickly), it'll still get stuck in a previous rate, causing resampling. If this happens often on your side, consider disabling the visualiser or using it with [a separate FIFO output](https://mpd.readthedocs.io/en/stable/plugins.html#fifo).
+> [!NOTE]  
+> PipeWire only supports native DSD, not DSD-over-PCM (DoP). Users with DoP-only hardware can look into using ALSA instead. Guides for other setups will be made at a later date.
+
+Bit-perfect PCM playback requires [editing PipeWire's own config](wiki.libre.moe/linux/pipewire/adaptive-sampling) and again hardware support. 
+
+> [!IMPORTANT]  
+> Euphonica's PipeWire visualiser backend tries its best to allow PipeWire to vary output sample rate between tracks, but under certain circumstances (like skipping tracks too quickly), it'll still get stuck in a previous rate, causing resampling. If this happens often on your side, consider disabling the visualiser or using it with [a separate FIFO output](https://mpd.readthedocs.io/en/stable/plugins.html#fifo).
 
 ### Enabling optional features (recommended)
 
@@ -120,16 +141,45 @@ While not strictly required, adding these to your config file will enable additi
 
 - Sticker database: This enables the storage of arbitrary "stickers" without requiring write access to your library. Euphonica uses this to enable album-level rating stars.
     ```
-    sticker_file            "~/.mpd/sticker.db"
+    sticker_file            "~/.cache/mpd/sticker.db"
     ```
     
 - Playlists: This allows MPD to save and manage playlists. Euphonica comes with playlist management features, such as saving your current queue as a playlist, queuing & editing existing ones, etc.
 
     ```
-    playlist_directory      "~/.mpd/playlists"
+    playlist_directory      "~/.config/mpd/playlists"
     ```
 
 You can now save your `mpd.conf` file and return to the terminal.
+
+For your convenience, here is the complete `mpd.conf`:
+
+<details>
+<summary><h3>Example config</h3></summary>
+
+```conf
+# Directories & state
+music_directory         "~/Music"
+db_file				"~/.cache/mpd/database"
+log_file			    "~/.cache/mpd/log"
+sticker_file            "~/.cache/mpd/sticker.db"
+playlist_directory      "~/.config/mpd/playlists"
+state_file			    "/run/user/${UID}/mpd/state"
+pid_file			    "/run/user/${UID}/mpd/mpd.pid"
+
+# Audio outputs
+audio_output {
+    type            "pipewire"
+    name            "PipeWire"   # This will be the displayed name in Euphonica's UI.
+    # dsd           "yes"        # Optional. Requires dedicated hardware.
+}
+
+# Connection settings
+bind_to_address		"localhost"
+port		            "6600"
+```
+
+</details>
 
 ## Starting MPD
 
@@ -157,12 +207,60 @@ This will show you the status of the daemon. Look for "Active: active (running)"
 
 # Install & configure Euphonica
 
-TODO
+The recommended way to install Euphonica is via Flathub.
+
+<a href='https://flathub.org/apps/io.github.htkhiem.Euphonica'>
+    <img width='240' alt='Get it on Flathub' src='https://flathub.org/api/badge?locale=en'/>
+</a>
+
+Should you prefer other ways of installing Euphonica, please refer to [the corresponding README section](https://github.com/htkhiem/euphonica?tab=readme-ov-file#installation).
 
 ## Connecting to MPD
 
-TODO
+You can now boot up Euphonica, usually via a desktop shortcut on your DE. As long as MPD is up and running with the above default address and port, Euphonica will automatically connect to it. However, in case you have to use another port, or are hosting MPD on another machine, the following might appear:
+
+<img width="1043" height="762" alt="image" src="https://github.com/user-attachments/assets/36d817d6-e953-42bc-b4c1-1c6e9adad38e" />
+
+In this case, please follow the button to the Preferences dialogue and enter your address + port manually.
+
+Once the above is done, Euphonica should be ready to use.
 
 ## Spectrum visualiser
 
-TODO
+Euphonica defaults to capturing your PipeWire output for its built-in visualiser. The above configuration involved setting MPD up to output to PipeWire, so the visualiser should work out-of-the-box. However, this might have unintended effects:
+
+- It can turn your microphone on and visualise audio from there too.
+- As microphone access is requested, for Bluetooth headphones this will force them into headset mode, crushing audio quality.
+
+The latest versions of Euphonica have added hints to tell PipeWire to "just give it the music" but this might still be unreliable. In that case, it is recommended to explicitly tell Euphonica which device to capture audio from:
+
+<img width="692" height="234" alt="image" src="https://github.com/user-attachments/assets/8ae4d3a4-86c4-4931-9700-4f373fd45e7d" />
+
+Should the above problems persist, you might want to look into using a separate FIFO for the visualiser. This also eases bit-perfect playback as described above. 
+
+
+> [!IMPORTANT]  
+> This approach does **NOT** work on the Flatpak version (for example, when installed via Flathub), as Flatpak sandboxing currently does not facilitate access to anything other than "normal" files, which the FIFO "file" is not.
+
+In your `mpd.conf`, add the following:
+
+```
+audio_output {
+    type                    "fifo"
+    name                    "FIFO"
+    path                    "/run/user/${UID}/mpd/fifo"
+    format                  "44100:16:2"
+}
+```
+
+> [!IMPORTANT]  
+> You must restart your MPD server for configuration changes to take effect. To do so, use the following command:
+> ```bash
+> systemctl --user restart mpd
+> ```
+
+Then in Euphonica, open Preferences. In the Connections tab, set the visualiser's data source to FIFO:
+
+<img width="619" height="177" alt="image" src="https://github.com/user-attachments/assets/d4664659-5b90-4840-bc89-a85f52287aeb" />
+
+Use the `Browse...` button to point Euphonica to your FIFO file (in this case, `/run/user/${UID}/mpd/fifo`) and ensure that the format string is set to the exact same string specified in `mpd.conf` (in this case, `44100:16:2`).
