@@ -183,6 +183,10 @@ port                "6600"
 
 </details>
 
+
+> [!CAUTION]
+> Some popular MPD config presets might include a `metadata_to_use` line, which limits the set of tags MPD will send to clients. This is NOT recommended as it might prevent Euphonica from fetching all the information its features require. If your configuration has this line, we recommend commenting it out for now.
+
 ## Starting MPD
 
 MPD is a daemon, which means it's designed to run silently in the background. It waits for commands from a client (like Euphonica) to manage & play your music.
