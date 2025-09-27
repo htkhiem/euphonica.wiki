@@ -49,7 +49,7 @@ Detailed instructions are [provided in MPD's own documentation](https://mpd.read
 Setting MPD up as a system-wide service requires root permissions and provides zero benefit to Euphonica. It is therefore highly recommended to simply set MPD up as a user service. This means you should create an empty text file named `mpd.conf` at `$XDG_CONFIG_HOME/mpd/mpd.conf` (usually corresponding to `~/.config/mpd/mpd.conf`).
 
 > [!TIP]
-> `$XDG_CONFIG_HOME` is one of many pre-set environment variables containing paths to "default locations" defined by the [XDG Base Directory specifications](https://wiki.archlinux.org/title/XDG_Base_Directory). It is generally good practice to stick to these folders. The variables might not be set by default on your machine, especially on more barebones Linux distros, so the following examples will not use them and will instead write the paths out explicitly.
+> `$XDG_CONFIG_HOME` is one of many pre-set environment variables containing paths to "default locations" defined by the [XDG Base Directory specifications](https://wiki.archlinux.org/title/XDG_Base_Directory). It is generally good practice to stick to these folders. The variables might not be set by default on your machine, especially on more barebones Linux distros, so the following examples will not use them and will instead write the paths out explicitly. An exception is `$XDG_RUNTIME_DIR`, which seems to be more reliable than specifying `/run/user/${UID}`.
 
 Use the following commands to create the necessary folders and the configuration file:
 
@@ -62,7 +62,6 @@ touch ~/.config/mpd/mpd.conf
 mkdir -p ~/.config/mpd/playlists
 # MPD also needs a place to store its database and state files. Here we'll follow the XDG Base Directories spec:
 mkdir -p ~/.cache/mpd
-mkdir -p /run/user/${UID}/mpd  # Should look something like /run/user/1000/mpd
 ```
 
 Open your just-created `mpd.conf` with your favourite text editor and follow the next steps.
@@ -84,10 +83,10 @@ The music files need not be on the same machine as the one running MPD and Eupho
 Tell MPD where to store its internal database, state, and log files.
 
 ```
-db_file				"~/.cache/mpd/database"
-log_file			"~/.cache/mpd/log"
-state_file			"/run/user/${UID}/mpd/state"
-pid_file			"/run/user/${UID}/mpd/mpd.pid"
+db_file             "~/.cache/mpd/database"
+log_file            "~/.cache/mpd/log"
+state_file          "${XDG_RUNTIME_DIR}/mpd.state"
+pid_file            "${XDG_RUNTIME_DIR}/mpd.pid"
 ```
 
 Note how they are all in the folders we have created earlier.
@@ -166,8 +165,8 @@ db_file             "~/.cache/mpd/database"
 log_file            "~/.cache/mpd/log"
 sticker_file        "~/.cache/mpd/sticker.db"
 playlist_directory  "~/.config/mpd/playlists"
-state_file          "/run/user/${UID}/mpd/state"
-pid_file            "/run/user/${UID}/mpd/mpd.pid"
+state_file          "${XDG_RUNTIME_DIR}/mpd.state"
+pid_file            "${XDG_RUNTIME_DIR}/mpd.pid"
 
 # Audio outputs
 audio_output {
@@ -254,7 +253,7 @@ In your `mpd.conf`, add the following:
 audio_output {
     type                    "fifo"
     name                    "FIFO"
-    path                    "/run/user/${UID}/mpd/fifo"
+    path                    "${XDG_RUNTIME_DIR}/mpd.fifo"
     format                  "44100:16:2"
 }
 ```
@@ -265,8 +264,4 @@ audio_output {
 > systemctl --user restart mpd
 > ```
 
-Then in Euphonica, open Preferences. In the Connections tab, set the visualiser's data source to FIFO:
-
-<img width="619" height="177" alt="image" src="https://github.com/user-attachments/assets/d4664659-5b90-4840-bc89-a85f52287aeb" />
-
-Use the `Browse...` button to point Euphonica to your FIFO file (in this case, `/run/user/${UID}/mpd/fifo`) and ensure that the format string is set to the exact same string specified in `mpd.conf` (in this case, `44100:16:2`).
+Then in Euphonica, open Preferences. In the Connections tab, set the visualiser's data source to FIFO and use the `Browse...` button to point Euphonica to your FIFO file (in most cases, the above configuration would resolve to `/run/user/${UID}/mpd/fifo`, where ${UID} is your Linux user account ID) and ensure that the format string is set to the exact same string specified in `mpd.conf` (in this case, `44100:16:2`).
