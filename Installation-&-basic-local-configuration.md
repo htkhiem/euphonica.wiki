@@ -131,7 +131,7 @@ audio_output {
 > [!NOTE]  
 > PipeWire only supports native DSD, not DSD-over-PCM (DoP). Users with DoP-only hardware can look into using ALSA instead. Guides for other setups will be made at a later date.
 
-Bit-perfect PCM playback requires [editing PipeWire's own config](wiki.libre.moe/linux/pipewire/adaptive-sampling) and again hardware support. 
+Bit-perfect PCM playback requires [editing PipeWire's own config](https://wiki.libre.moe/linux/pipewire/adaptive-sampling) and again hardware support. 
 
 > [!IMPORTANT]  
 > Euphonica's PipeWire visualiser backend tries its best to allow PipeWire to vary output sample rate between tracks, but under certain circumstances (like skipping tracks too quickly), it'll still get stuck in a previous rate, causing resampling. If this happens often on your side, consider disabling the visualiser or using it with [a separate FIFO output](https://mpd.readthedocs.io/en/stable/plugins.html#fifo).
