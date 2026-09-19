@@ -165,8 +165,8 @@ db_file             "~/.cache/mpd/database"
 log_file            "~/.cache/mpd/log"
 sticker_file        "~/.cache/mpd/sticker.db"
 playlist_directory  "~/.config/mpd/playlists"
-state_file          "${XDG_RUNTIME_DIR}/mpd.state"
-pid_file            "${XDG_RUNTIME_DIR}/mpd.pid"
+state_file          "$XDG_RUNTIME_DIR/mpd.state"
+pid_file            "$XDG_RUNTIME_DIR/mpd.pid"
 
 # Audio outputs
 audio_output {
@@ -253,7 +253,7 @@ In your `mpd.conf`, add the following:
 audio_output {
     type                    "fifo"
     name                    "FIFO"
-    path                    "${XDG_RUNTIME_DIR}/mpd.fifo"
+    path                    "$XDG_RUNTIME_DIR/mpd.fifo"
     format                  "44100:16:2"
 }
 ```
