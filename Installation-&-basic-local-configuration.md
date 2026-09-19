@@ -85,8 +85,8 @@ Tell MPD where to store its internal database, state, and log files.
 ```
 db_file             "~/.cache/mpd/database"
 log_file            "~/.cache/mpd/log"
-state_file          "${XDG_RUNTIME_DIR}/mpd.state"
-pid_file            "${XDG_RUNTIME_DIR}/mpd.pid"
+state_file          "$XDG_RUNTIME_DIR/mpd.state"
+pid_file            "$XDG_RUNTIME_DIR/mpd.pid"
 ```
 
 Note how they are all in the folders we have created earlier.
